@@ -1,0 +1,114 @@
+# Hugging Face Galaxy Zoo campaign datasets.
+# Card counts below were read from the dataset API on 2026-12-11.
+# They are catalogue sizes, not the number of usable training rows.
+# The audit script overwrites them with what it actually inspects.
+# Do not mix in mwalmsley/gz_evo: it reshuffles these campaigns.
+# Do not add Galaxy10 DECaLS as a federated client.
+
+clients:
+  - key: gz2
+    name: Galaxy Zoo 2
+    dataset_id: mwalmsley/gz2
+    source_survey: Sloan Digital Sky Survey (SDSS)
+    role: federated_client
+    hf_url: https://huggingface.co/datasets/mwalmsley/gz2
+    card_counts:
+      default: {train: 172377, test: 18797}
+      tiny: {train: 1723, test: 187}
+    label_notes: >
+      Orthogonal GZ2 questions use the suffix -gz2.
+      The shared task is smooth versus featured-or-disk.
+      Artifact votes are excluded from the morphology target.
+      There is no merger question on this campaign.
+
+  - key: gz_desi
+    name: Galaxy Zoo DESI
+    dataset_id: mwalmsley/gz_desi
+    source_survey: DESI Legacy Imaging Surveys
+    role: federated_client
+    hf_url: https://huggingface.co/datasets/mwalmsley/gz_desi
+    card_counts:
+      default: {train: 319530, test: 79883}
+      tiny: {train: 3195, test: 798}
+    label_notes: >
+      One table contains three campaigns (dr12, dr5, dr8) with similar questions.
+      For each galaxy the mapper uses the smooth-or-featured question with the
+      largest vote total. It does not treat the three campaigns as three clients.
+      The dataset README has described gating in the past. The Hub API reported
+      gated=false on 2026-12-11. The audit records the live access result.
+
+  - key: gz_hubble
+    name: Galaxy Zoo Hubble
+    dataset_id: mwalmsley/gz_hubble
+    source_survey: Hubble Space Telescope
+    role: federated_client
+    hf_url: https://huggingface.co/datasets/mwalmsley/gz_hubble
+    card_counts:
+      default: {train: 77158, test: 19291}
+      tiny: {train: 771, test: 192}
+    label_notes: >
+      The featured answer is named "features", not "featured-or-disk".
+      Merger votes are not part of this campaign schema.
+
+  - key: gz_candels
+    name: Galaxy Zoo CANDELS
+    dataset_id: mwalmsley/gz_candels
+    source_survey: CANDELS / Hubble
+    role: federated_client
+    hf_url: https://huggingface.co/datasets/mwalmsley/gz_candels
+    card_counts:
+      default: {train: 38478, test: 9620}
+      tiny: {train: 384, test: 96}
+    label_notes: >
+      The featured answer is named "features".
+      Merger votes exist on merging-candels (merger, tidal-debris, both, neither).
+
+held_out_survey:
+  key: gz_euclid
+  name: Galaxy Zoo Euclid
+  dataset_id: mwalmsley/gz_euclid
+  source_survey: Euclid
+  role: unseen_survey_evaluation
+  hf_url: https://huggingface.co/datasets/mwalmsley/gz_euclid
+  card_counts:
+    default: {train: 169899, test: 2378}
+    tiny: {train: 1698, test: 23}
+  label_notes: >
+    Never used for federated or centralised training.
+    The non-galaxy answer is named "problem" rather than "artifact".
+    The Hub card metadata did not include a license field on 2026-12-11.
+    Confirm the licence on the dataset card before publishing a model.
+
+external_anomaly:
+  - key: euclid_strong_lens
+    name: Euclid strong-lens expert judges
+    dataset_id: mwalmsley/euclid_strong_lens_expert_judges
+    source_survey: Euclid
+    role: external_anomaly_evaluation
+    hf_config: classification
+    hf_url: https://huggingface.co/datasets/mwalmsley/euclid_strong_lens_expert_judges
+    positive_label: grade_a_or_b_lens
+    negative_label: not_grade_a_or_b_lens
+    card_counts:
+      classification: {train: 5876, test: 1476}
+    label_notes: >
+      Expert grades, not Galaxy Zoo vote fractions.
+      Evaluate the official test split only. Do not train on either split.
+      Reported separately from every other survey.
+
+  - key: jwst_ceers_mergers
+    name: JWST CEERS mergers
+    dataset_id: mwalmsley/jwst-ceers-mergers
+    source_survey: JWST CEERS
+    role: external_anomaly_evaluation
+    hf_url: https://huggingface.co/datasets/mwalmsley/jwst-ceers-mergers
+    positive_label: merger
+    negative_label: not_merger
+    hf_config: default
+    gated: manual
+    card_counts:
+      default: {train: 1288, test: 322}
+    label_notes: >
+      Gated dataset (Hub access is "manual"). Do not replace it with another corpus.
+      Request access at the dataset page, then set HF_TOKEN.
+      Evaluate the official test split only. The train split is left untouched.

@@ -1,0 +1,48 @@
+v
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# IDE and notebook files
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Generated data and artifacts
+backend/data/
+backend/artifacts/
+backend/logs/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Research outputs
+research/dataset_audit/*
+!research/dataset_audit/.gitkeep
+research/experiment_results/*
+!research/experiment_results/.gitkeep
+research/figures/*
+!research/figures/.gitkeep
+research/reports/experiment_report.md
+
+# Model and database files
+*.pt
+*.pth
+*.h5
+*.sqlite
+*.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,60 @@
+seed: 42
+image_size: 224
+min_votes: 5
+artifact_max_fraction: 0.5
+val_fraction: 0.2
+batch_size: 32
+local_epochs: 1
+learning_rate: 0.0001
+weight_decay: 0.0001
+early_stopping_patience: 3
+num_workers: 0
+pretrained: true
+tasks:
+  - smooth_featured
+  - edge_on
+  - spiral
+  - bar
+  - merger
+primary_task: smooth_featured
+# Profiles select a real Hugging Face config. "tiny" is the publisher's subset.
+# "paper" streams the full "default" config and keeps subset_size rows.
+# Nothing here starts training on its own.
+default_profile: dev
+profiles:
+  smoke:
+    hf_config: tiny
+    subset_size: 64
+    eval_subset_size: 32
+    batch_size: 8
+    local_epochs: 1
+    federated_rounds: 1
+    early_stopping_patience: 1
+    description: >
+      Pipeline check on the publisher tiny splits, further limited to 64 training
+      rows per client. Metrics from this profile are not paper results.
+  dev:
+    hf_config: tiny
+    subset_size: null
+    eval_subset_size: null
+    batch_size: 16
+    local_epochs: 1
+    federated_rounds: 3
+    early_stopping_patience: 2
+    description: >
+      All rows of each campaign's published tiny split. Client sizes differ
+      (about 384 to 3195 training rows). This is the default development run.
+  paper:
+    hf_config: default
+    subset_size: 2000
+    eval_subset_size: 500
+    batch_size: 32
+    local_epochs: 1
+    federated_rounds: 10
+    early_stopping_patience: 3
+    description: >
+      Up to 2000 streamed training rows per client from the full campaign
+      splits, and up to 500 official test rows for evaluation. Streaming reads
+      a seed-shuffled buffer from the start of the shard; it is not a uniform
+      draw over the whole catalogue. Increase subset_size or set it to null
+      only when you intend to download the full parquet files.

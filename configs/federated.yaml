@@ -1,0 +1,22 @@
+aggregation: fedavg
+# Backbone parameters use sample-weighted FedAvg.
+# A classification head is averaged only across clients that had at least one
+# unmasked label for that task. Otherwise an untrained head would dilute a
+# client that actually observed the question (for example merger on CANDELS).
+task_specific_heads: true
+anomaly_percentile: 95
+variance_floor: 0.0001
+uncertainty_entropy_bits: 0.8
+# Simulated federation on one machine. This file does not enable DP noise.
+simulated_single_machine: true
+differential_privacy: false
+quality:
+  dark_mean: 15
+  severe_dark_mean: 5
+  bright_mean: 240
+  low_contrast_std: 12
+  clipping_fraction: 0.25
+  severe_clipping_fraction: 0.7
+  blur_laplacian_variance: 15
+anomaly_fpr_target: 0.05
+precision_at_k: 20
