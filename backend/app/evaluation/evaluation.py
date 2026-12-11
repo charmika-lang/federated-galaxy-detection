@@ -6,7 +6,13 @@ import math
 from typing import Any
 
 import numpy as np
-
+TASK_LABELS = {
+    "smooth_featured": ["not_smooth_featured", "smooth_featured"],
+    "edge_on": ["not_edge_on", "edge_on"],
+    "spiral": ["not_spiral", "spiral"],
+    "bar": ["no_bar", "bar"],
+    "merger": ["no_merger", "merger"],
+}
 
 def _finite(value: float | None) -> float | None:
     if value is None or not math.isfinite(value):
@@ -14,7 +20,12 @@ def _finite(value: float | None) -> float | None:
     return float(value)
 
 
-def classification_metrics(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, Any]:
+def classification_metrics(
+    labels: np.ndarray,
+    probabilities: np.ndarray,
+    task_name: str,
+) -> dict[str, Any]:
+
     from sklearn.metrics import (
         accuracy_score,
         balanced_accuracy_score,
@@ -26,21 +37,61 @@ def classification_metrics(labels: np.ndarray, probabilities: np.ndarray) -> dic
 
     labels = np.asarray(labels).astype(int)
     probabilities = np.asarray(probabilities, dtype=np.float64)
+
+    if len(labels) != len(probabilities):
+        raise ValueError("Labels and probabilities must have equal lengths.")
+
     if len(labels) == 0:
-        return {"n": 0, "status": "Not yet evaluated"}
+        return {
+            "n": 0,
+            "positive": 0,
+            "negative": 0,
+            "status": "Not yet evaluated",
+        }
+
+    if not np.isfinite(probabilities).all():
+        raise ValueError("Probabilities contain non-finite values.")
+
     predictions = (probabilities >= 0.5).astype(int)
-    matrix = confusion_matrix(labels, predictions, labels=[0, 1]).tolist()
-    metrics: dict[str, Any] = {
+
+    positive = int(labels.sum())
+    negative = int(len(labels) - positive)
+
+    matrix = confusion_matrix(
+        labels,
+        predictions,
+        labels=[0, 1],
+    ).tolist()
+
+    metrics = {
         "n": int(len(labels)),
+        "positive": positive,
+        "negative": negative,
         "accuracy": _finite(float(accuracy_score(labels, predictions))),
-        "balanced_accuracy": _finite(float(balanced_accuracy_score(labels, predictions))),
-        "macro_f1": _finite(float(f1_score(labels, predictions, average="macro", zero_division=0))),
-        "precision": _finite(float(precision_score(labels, predictions, average="macro", zero_division=0))),
-        "recall": _finite(float(recall_score(labels, predictions, average="macro", zero_division=0))),
+        "balanced_accuracy": _finite(
+            float(balanced_accuracy_score(labels, predictions))
+        ),
+        "macro_f1": _finite(
+            float(f1_score(labels, predictions, average="macro", zero_division=0))
+        ),
+        "precision": _finite(
+            float(precision_score(labels, predictions, average="macro", zero_division=0))
+        ),
+        "recall": _finite(
+            float(recall_score(labels, predictions, average="macro", zero_division=0))
+        ),
         "confusion_matrix": matrix,
-        "confusion_labels": ["smooth", "featured"],
-        "expected_calibration_error": expected_calibration_error(labels, probabilities),
+        "confusion_labels": TASK_LABELS.get(
+            task_name,
+            ["negative", "positive"],
+        ),
+        "expected_calibration_error": expected_calibration_error(
+            labels,
+            probabilities,
+        ),
+        "status": "ok",
     }
+
     return metrics
 
 
@@ -117,25 +168,49 @@ def anomaly_metrics(
     return result
 
 
-def save_confusion_figure(matrix: list[list[int]], path, title: str) -> None:
+def save_confusion_figure(
+    matrix: list[list[int]],
+    path,
+    title: str,
+    task_name: str = "",
+) -> None:
+
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    labels = TASK_LABELS.get(
+        task_name,
+        ["negative", "positive"],
+    )
+
     array = np.asarray(matrix, dtype=float)
-    figure, axis = plt.subplots(figsize=(4.2, 3.6))
+
+    figure, axis = plt.subplots(figsize=(5, 4))
+
     image = axis.imshow(array, cmap="Blues")
-    axis.set_xticks([0, 1], ["smooth", "featured"])
-    axis.set_yticks([0, 1], ["smooth", "featured"])
+
+    axis.set_xticks([0, 1], labels)
+    axis.set_yticks([0, 1], labels)
+
     axis.set_xlabel("Predicted")
-    axis.set_ylabel("Vote-fraction label")
+    axis.set_ylabel("Actual")
     axis.set_title(title)
+
     for row in range(array.shape[0]):
         for col in range(array.shape[1]):
-            axis.text(col, row, str(int(array[row, col])), ha="center", va="center")
+            axis.text(
+                col,
+                row,
+                str(int(array[row, col])),
+                ha="center",
+                va="center",
+            )
+
     figure.colorbar(image, ax=axis, fraction=0.046)
     figure.tight_layout()
+
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path, dpi=140)
     plt.close(figure)

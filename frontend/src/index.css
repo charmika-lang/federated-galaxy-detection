@@ -1,0 +1,208 @@
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource/ibm-plex-mono";
+
+@theme {
+  --font-sans: "Geist Variable", sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #080909;
+  --foreground: #f2f0e9;
+  --card: #111211;
+  --border: rgba(211, 197, 164, 0.16);
+  --primary: #c7ad7b;
+  --gold: #c7ad7b;
+  --muted: #92918b;
+  --radius: 0.7rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+html {
+  background: #080909;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  color: var(--foreground);
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(112, 91, 61, 0.13), transparent 48%),
+    #080909;
+  font-family: "Geist Variable", sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(199, 173, 123, 0.3);
+  color: white;
+}
+
+.astro-grid {
+  background-image:
+    linear-gradient(rgba(199, 173, 123, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(199, 173, 123, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.space-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(1px 1px at 8% 18%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 72%, #e8d7b4 50%, transparent 100%),
+    radial-gradient(2px 2px at 40% 32%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 61% 12%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 76% 63%, #e8d7b4 50%, transparent 100%),
+    radial-gradient(2px 2px at 91% 29%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 84% 86%, #fff 50%, transparent 100%);
+  background-size: 430px 390px;
+  animation: star-drift 100s linear infinite;
+}
+
+@keyframes star-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-390px); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slow-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.55; box-shadow: 0 0 8px rgba(199, 173, 123, 0.25); }
+  50% { opacity: 1; box-shadow: 0 0 17px rgba(199, 173, 123, 0.6); }
+}
+
+@keyframes float-gently {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.animate-fade-up {
+  animation: fade-up 650ms ease-out both;
+}
+
+.animate-orbit {
+  animation: slow-rotate 48s linear infinite;
+}
+
+.animate-float {
+  animation: float-gently 8s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.space-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(27, 28, 26, 0.88),
+    rgba(13, 14, 13, 0.91)
+  );
+  border: 1px solid rgba(213, 198, 164, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 18px 55px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(18px);
+}
+
+.space-line {
+  border-color: rgba(213, 198, 164, 0.14);
+}
+
+.gold-text {
+  color: #d5bd91;
+}
+
+.muted-text {
+  color: #96958e;
+}
+
+.eyebrow {
+  color: #c7ad7b;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hero-image {
+  background:
+    linear-gradient(90deg, rgba(5, 6, 6, 0.42), transparent 55%),
+    linear-gradient(0deg, rgba(5, 6, 6, 0.55), transparent 55%),
+    url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1800&q=90")
+      center 48% / cover no-repeat;
+}
+
+.hero-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 55% 45%, transparent 20%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 45%);
+}
+
+.planet-image {
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7), transparent 65%),
+    url("https://images.unsplash.com/photo-1614732484003-ef9881555dc3?auto=format&fit=crop&w=900&q=85")
+      center / cover no-repeat;
+}
+
+.telemetry-line {
+  background: linear-gradient(90deg, transparent, #c7ad7b, #eee0bd, transparent);
+  height: 1px;
+  opacity: 0.55;
+}
+
+.research-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.research-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(199, 173, 123, 0.28);
+  border-radius: 99px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
